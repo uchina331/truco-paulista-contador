@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contador de Truco Paulista</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a, #1e293b, #111827);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: white;
+      overflow-x: hidden;
+    }
+
+    .background-glow {
+      position: fixed;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.18);
+      filter: blur(120px);
+      top: -100px;
+      left: -100px;
+      z-index: -1;
+    }
+
+    .background-glow2 {
+      position: fixed;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: rgba(59, 130, 246, 0.18);
+      filter: blur(120px);
+      bottom: -100px;
+      right: -100px;
+      z-index: -1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 28px;
+      padding: 30px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+    }
+
+    .topo {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .topo h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #22c55e, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .topo p {
+      color: #cbd5e1;
+      font-size: 1rem;
+    }
+
+    .placar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+      margin-bottom: 30px;
+    }
+
+    .time {
+      background: rgba(255,255,255,0.05);
+      border-radius: 22px;
+      padding: 25px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .time:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    }
+
+    .time::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+    }
+
+    .time.azul::before {
+      background: #3b82f6;
+    }
+
+    .time.verde::before {
+      background: #22c55e;
+    }
+
+    .time input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: rgba(255,255,255,0.08);
+      color: white;
+      font-size: 1rem;
+      text-align: center;
+      margin-bottom: 20px;
+      outline: none;
+    }
+
+    .time input::placeholder {
+      color: #cbd5e1;
+    }
+
+    .pontos {
+      font-size: 6rem;
+      font-weight: bold;
+      margin: 10px 0 20px;
+      text-shadow: 0 0 20px rgba(255,255,255,0.25);
+    }
+
+    .botoes {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      padding: 14px 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: 0.25s ease;
+      color: white;
+    }
+
+    .mais {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+    }
+
+    .menos {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+
+    .mais3 {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+    }
+
+    .mais6 {
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    }
+
+    .mais9 {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    .mais12 {
+      background: linear-gradient(135deg, #ec4899, #db2777);
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      opacity: 0.95;
+    }
+
+    .acoes {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-top: 25px;
+    }
+
+    .resetar {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      padding: 15px 28px;
+      font-size: 1rem;
+    }
+
+    .nova-partida {
+      background: linear-gradient(135deg, #06b6d4, #0891b2);
+      padding: 15px 28px;
+      font-size: 1rem;
+    }
+
+    .historico {
+      margin-top: 35px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .historico h2 {
+      margin-bottom: 15px;
+      text-align: center;
+      color: #f8fafc;
+    }
+
+    #listaHistorico {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    #listaHistorico li {
+      background: rgba(255,255,255,0.05);
+      padding: 12px;
+      border-radius: 12px;
+      color: #e2e8f0;
+    }
+
+    .vencedor {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .vencedor-box {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 2px solid rgba(255,255,255,0.1);
+      border-radius: 28px;
+      padding: 40px;
+      text-align: center;
+      max-width: 500px;
+      width: 100%;
+      animation: aparecer 0.4s ease;
+    }
+
+    @keyframes aparecer {
+      from {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .vencedor-box h2 {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      color: #22c55e;
+    }
+
+    .vencedor-box p {
+      font-size: 1.2rem;
+      color: #cbd5e1;
+      margin-bottom: 25px;
+    }
+
+    .fechar {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      padding: 14px 30px;
+    }
+
+    .rodape {
+      text-align: center;
+      margin-top: 30px;
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      .topo h1 {
+        font-size: 2.2rem;
+      }
+
+      .pontos {
+        font-size: 4.5rem;
+      }
+
+      button {
+        width: 100%;
+      }
+
+      .botoes {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="background-glow"></div>
+  <div class="background-glow2"></div>
+
+  <div class="container">
+
+    <div class="topo">
+      <h1>🃏 Truco Paulista</h1>
+      <p>Contador de Pontos Completo • Primeira dupla a fazer 12 pontos vence</p>
+    </div>
+
+    <div class="placar">
+
+      <div class="time azul">
+        <input type="text" id="nome1" placeholder="Nome do Time 1" value="Nós">
+
+        <div class="pontos" id="pontos1">0</div>
+
+        <div class="botoes">
+          <button class="mais" onclick="alterarPontos(1, 1)">+1</button>
+          <button class="mais3" onclick="alterarPontos(1, 3)">TRUCO +3</button>
+          <button class="mais6" onclick="alterarPontos(1, 6)">SEIS +6</button>
+          <button class="mais9" onclick="alterarPontos(1, 9)">NOVE +9</button>
+          <button class="mais12" onclick="alterarPontos(1, 12)">DOZE +12</button>
+          <button class="menos" onclick="alterarPontos(1, -1)">-1</button>
+        </div>
+      </div>
+
+      <div class="time verde">
+        <input type="text" id="nome2" placeholder="Nome do Time 2" value="Eles">
+
+        <div class="pontos" id="pontos2">0</div>
+
+        <div class="botoes">
+          <button class="mais" onclick="alterarPontos(2, 1)">+1</button>
+          <button class="mais3" onclick="alterarPontos(2, 3)">TRUCO +3</button>
+          <button class="mais6" onclick="alterarPontos(2, 6)">SEIS +6</button>
+          <button class="mais9" onclick="alterarPontos(2, 9)">NOVE +9</button>
+          <button class="mais12" onclick="alterarPontos(2, 12)">DOZE +12</button>
+          <button class="menos" onclick="alterarPontos(2, -1)">-1</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="acoes">
+      <button class="resetar" onclick="resetarPontuacao()">🔄 Resetar Pontos</button>
+      <button class="nova-partida" onclick="novaPartida()">🎮 Nova Partida</button>
+    </div>
+
+    <div class="historico">
+      <h2>📜 Histórico da Partida</h2>
+      <ul id="listaHistorico"></ul>
+    </div>
+
+    <div class="rodape">
+      Desenvolvido para partidas de Truco Paulista 🃏
+    </div>
+  </div>
+
+  <div class="vencedor" id="vencedorModal">
+    <div class="vencedor-box">
+      <h2>🏆 Vitória!</h2>
+      <p id="mensagemVitoria"></p>
+      <button class="fechar" onclick="fecharModal()">Fechar</button>
+    </div>
+  </div>
+
+  <script>
+    let pontos1 = 0;
+    let pontos2 = 0;
+
+    const maxPontos = 12;
+
+    function alterarPontos(time, valor) {
+      if (time === 1) {
+        pontos1 += valor;
+
+        if (pontos1 < 0) pontos1 = 0;
+        if (pontos1 > maxPontos) pontos1 = maxPontos;
+
+        document.getElementById('pontos1').textContent = pontos1;
+
+        adicionarHistorico(`${document.getElementById('nome1').value} ganhou ${valor > 0 ? '+' + valor : valor} ponto(s)`);
+
+        verificarVitoria();
+      }
+
+      if (time === 2) {
+        pontos2 += valor;
+
+        if (pontos2 < 0) pontos2 = 0;
+        if (pontos2 > maxPontos) pontos2 = maxPontos;
+
+        document.getElementById('pontos2').textContent = pontos2;
+
+        adicionarHistorico(`${document.getElementById('nome2').value} ganhou ${valor > 0 ? '+' + valor : valor} ponto(s)`);
+
+        verificarVitoria();
+      }
+
+      salvarDados();
+    }
+
+    function verificarVitoria() {
+      const nome1 = document.getElementById('nome1').value || 'Time 1';
+      const nome2 = document.getElementById('nome2').value || 'Time 2';
+
+      if (pontos1 >= maxPontos) {
+        mostrarVitoria(nome1);
+      }
+
+      if (pontos2 >= maxPontos) {
+        mostrarVitoria(nome2);
+      }
+    }
+
+    function mostrarVitoria(nome) {
+      document.getElementById('mensagemVitoria').textContent = `${nome} venceu a partida com 12 pontos!`;
+      document.getElementById('vencedorModal').style.display = 'flex';
+
+      adicionarHistorico(`🏆 ${nome} venceu a partida!`);
+    }
+
+    function fecharModal() {
+      document.getElementById('vencedorModal').style.display = 'none';
+    }
+
+    function resetarPontuacao() {
+      pontos1 = 0;
+      pontos2 = 0;
+
+      document.getElementById('pontos1').textContent = pontos1;
+      document.getElementById('pontos2').textContent = pontos2;
+
+      adicionarHistorico('🔄 Pontuação resetada');
+
+      salvarDados();
+    }
+
+    function novaPartida() {
+      if (confirm('Deseja iniciar uma nova partida?')) {
+        pontos1 = 0;
+        pontos2 = 0;
+
+        document.getElementById('pontos1').textContent = pontos1;
+        document.getElementById('pontos2').textContent = pontos2;
+
+        document.getElementById('listaHistorico').innerHTML = '';
+
+        adicionarHistorico('🎮 Nova partida iniciada');
+
+        salvarDados();
+      }
+    }
+
+    function adicionarHistorico(texto) {
+      const lista = document.getElementById('listaHistorico');
+      const item = document.createElement('li');
+
+      const hora = new Date().toLocaleTimeString('pt-BR');
+
+      item.textContent = `[${hora}] ${texto}`;
+
+      lista.prepend(item);
+    }
+
+    function salvarDados() {
+      const dados = {
+        pontos1,
+        pontos2,
+        nome1: document.getElementById('nome1').value,
+        nome2: document.getElementById('nome2').value,
+        historico: document.getElementById('listaHistorico').innerHTML
+      };
+
+      localStorage.setItem('trucoPaulista', JSON.stringify(dados));
+    }
+
+    function carregarDados() {
+      const dados = JSON.parse(localStorage.getItem('trucoPaulista'));
+
+      if (dados) {
+        pontos1 = dados.pontos1 || 0;
+        pontos2 = dados.pontos2 || 0;
+
+        document.getElementById('pontos1').textContent = pontos1;
+        document.getElementById('pontos2').textContent = pontos2;
+
+        document.getElementById('nome1').value = dados.nome1 || 'Nós';
+        document.getElementById('nome2').value = dados.nome2 || 'Eles';
+
+        document.getElementById('listaHistorico').innerHTML = dados.historico || '';
+      }
+    }
+
+    document.getElementById('nome1').addEventListener('input', salvarDados);
+    document.getElementById('nome2').addEventListener('input', salvarDados);
+
+    carregarDados();
+  </script>
+
+</body>
+</html>
